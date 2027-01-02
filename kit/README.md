@@ -87,3 +87,9 @@ computer use・VOICEVOX アプリ・許可画面は使わない。音声のた�
    - 普通の雑学（めたん1人、parse.py の voice_all.txt、1行=1せりふ）：`python3 vv.py voice_all.txt wav --base 1 --fix fix.txt` → wav/001.wav〜（mkdur.py がそのまま読む）。7本分を1つにまとめた場合は、各動画の行範囲に分けて wav/ に置き直す。
    - ネタ系（2人、「四国めたん(ノーマル),…」「ずんだもん(ノーマル),…」の行）：`python3 vv.py voice_NN.txt wavNN --base 0 --tempo 1.12 --fix fix.txt` → wavNN/000.wav〜（audiog.py が読む。atempo 1.12 は書き出し時にかかる）。
 5. クレジットは今までどおり「VOICEVOX:四国めたん」「VOICEVOX:ずんだもん」。
+
+---
+# 【2027-01-02〜】PC不要の運用 ※上の「置き場所」「PCへ commit」などより優先
+- このキット・topics.txt・policy.md は GitHub uetsukakeisuke/nazeno-uploads の main ブランチにある。予定タスクはクラウドだけで動き、PC（laptop-n49kerkh）は使わない。
+- 出力：動画とサムネは queue ブランチへ（投稿待ち）、テキスト（概要欄・queue_add.json・台本）は main の weekly/YYYY-MM-DD/ へ。動画は SendUserFile でも送る。
+- キットを直したら main の kit/ を直接更新して commit・push する（kit.zip は作らない）。

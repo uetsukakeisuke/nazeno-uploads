@@ -35,6 +35,6 @@ for i,(sid,t) in enumerate(L):
     w,_=sf.read(io.BytesIO(S.synthesis(q,sid)),dtype='float32')
     f=os.path.join(a.out,f'{i+a.base:03}.wav')
     if a.tempo!=1.0:
-        sf.write('/tmp/_vv.wav',w,SR);subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/_vv.wav','-af',f'atempo={a.tempo}','-ar',str(SR),'-ac','1',f],check=True)
+        sf.write(f'/tmp/_vv{os.getpid()}.wav',w,SR);subprocess.run(['ffmpeg','-v','error','-y','-i',f'/tmp/_vv{os.getpid()}.wav','-af',f'atempo={a.tempo}','-ar',str(SR),'-ac','1',f],check=True)
     else:sf.write(f,w,SR,subtype='PCM_16')
 if not a.kana:print(len(L),'lines ->',a.out)

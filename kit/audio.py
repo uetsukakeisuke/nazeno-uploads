@@ -1,6 +1,6 @@
 # 声の配置 + BGM + 音量調整
-import sys,json,subprocess,numpy as np,soundfile as sf
-MP=json.load(open('map.json'));SR=48000;i=int(sys.argv[1]);d=json.load(open(f'tl/{i}.json'));tl=d['secs'];T=d['T'];N=int(T*SR)+SR;base=d['base']
+import os,sys,json,subprocess,numpy as np,soundfile as sf
+MP=json.load(open(os.environ.get('MAPF') or 'map.json'));SR=48000;i=int(sys.argv[1]);d=json.load(open(os.environ.get('TLF') or f'tl/{i}.json'));tl=d['secs'];T=d['T'];N=int(T*SR)+SR;base=d['base']
 CF={2:(76,0,'e','A'),3:(96,2,'m','B'),4:(72,-2,'g','C'),5:(100,5,'m','A'),6:(70,3,'e','C'),7:(88,-3,'g','A'),8:(92,0,'g','B'),9:(58,-4,'b','C'),10:(84,1,'e','B')}
 CF.update({40:(80,0,'g','A'),41:(86,2,'e','B'),42:(94,-2,'m','C'),43:(78,-1,'b','C')})
 bpm,key,ins,prog=CF[i];b=60/bpm;f=lambda m:440*2**((m-69)/12);out=np.zeros((N,2),np.float32);rng=np.random.default_rng(i)
@@ -45,7 +45,7 @@ e=int(T*SR);w=w[:e];w[:SR]*=np.linspace(0,1,SR)[:,None];w[-4*SR:]*=np.linspace(1
 v=np.zeros(e+SR*5,np.float32)
 for s in tl:
     for l in s['lines']:
-        x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',MP[base+l['n']],'-af','atempo=0.95','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
+        x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',MP[base+l['n']],'-af','anull' if os.environ.get('MAPF') else 'atempo=0.95','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
         assert abs(len(x)/SR-l['d'])<.15,(l,len(x)/SR);p=int((s['start']+l['t'])*SR);v[p:p+len(x)]+=x
 v=v[:e];a=np.abs(v)>.01;v=v/np.sqrt((v[a]**2).mean())*.13
 # 効果音: 正解/〇× と章の切りかえ
@@ -60,6 +60,6 @@ for s in tl:
         elif l['dir'].startswith('ox'):blip(t0+.1,(79,84,88) if l['dir'][3]=='o' else (67,62),.06)
 env=np.convolve(np.abs(v)[::480],np.ones(60)/60,'same');g=1-.45*np.clip(env/.03,0,1);g=np.interp(np.arange(e),np.arange(len(env))*480,g)
 m=(v+fx[:e])[:,None]+w*g[:,None]*.32
-sf.write(f'/tmp/m{i}.wav',m,SR,subtype='FLOAT')
-subprocess.run(['ffmpeg','-v','error','-y','-i',f'/tmp/m{i}.wav','-af','loudnorm=I=-15:TP=-1.5:LRA=9','-ar','48000',f'aud/{i}.wav'],check=True)
+sf.write(os.environ.get('TMPF') or f'/tmp/m{i}.wav',m,SR,subtype='FLOAT')
+subprocess.run(['ffmpeg','-v','error','-y','-i',os.environ.get('TMPF') or f'/tmp/m{i}.wav','-af','loudnorm=I=-15:TP=-1.5:LRA=9','-ar','48000',os.environ.get('AUDF') or f'aud/{i}.wav'],check=True)
 bg=np.sqrt((w[a[:e]]**2).mean())*.32*.55;print(i,'声/BGM dB',round(20*np.log10(.13/bg),1))

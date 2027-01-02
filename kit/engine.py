@@ -407,7 +407,7 @@ def frame(c,meta,sec,k,t):
     for l in sec['lines']:
         if 'tk' in l and l['t']-.1<=t<=l['t']+l['d']+1.2:
             u=t-l['t']+.1;q=pop(u,0,.3);a=min(1,(l['t']+l['d']+1.2-t)/.25);txt=tc(l['tk']);z=60;w=tw(c,txt,z,'K')+70
-            with at(c,1880-w/2,800,q,-.05):
+            with at(c,TSKX[0]-w/2,800,q,-.05):
                 rr(c,-w/2+8,-52+8,w,104,22,DK,a);rr(c,-w/2,-52,w,104,22,WH,a);rrs(c,-w/2,-52,w,104,22,DK,6,a);T(c,txt,0,0,z,hx('#E2364B'),'K',a=a)
             break
 
@@ -415,6 +415,7 @@ def gagpal(bg,ray,dot):
     GB[:]=[bg,ray,dot];TH[11]['bg']=bg
 
 # ===== 2027-01 追加：同じ枠を複数の動画で使う（動画番号→枠・色・地図）=====
+TSKX=[1880]   # ツッコミ札の右端（縦型ショートは内側に寄せる）
 STY={40:4,41:4,42:4,43:10}
 VC={
 40:dict(bg='#F7ECD9',acc=H('B5462B','2F6E9E','7A8B2E','8B2F5C','C27A12','3E7F6F','A3402A','5A5FA8','B0602A','2E7DA3'),st=('#B5462B','#E0A526'),ttli='fork-and-knife-with-plate',mv=dict(c=(66,27),s=(8,10),wrap=-150,ymin=-12),wr=['ポルトガル','スペイン','オランダ','インドネシア','フランス','インド','イギリス','北海道']),

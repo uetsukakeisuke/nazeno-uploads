@@ -93,3 +93,16 @@ computer use・VOICEVOX アプリ・許可画面は使わない。音声のた�
 - このキット・topics.txt・policy.md は GitHub uetsukakeisuke/nazeno-uploads の main ブランチにある。予定タスクはクラウドだけで動き、PC（laptop-n49kerkh）は使わない。
 - 出力：動画とサムネは queue ブランチへ（投稿待ち）、テキスト（概要欄・queue_add.json・台本）は main の weekly/YYYY-MM-DD/ へ。動画は SendUserFile でも送る。
 - キットを直したら main の kit/ を直接更新して commit・push する（kit.zip は作らない）。
+
+---
+# 【2027-01-02〜】縦型ショート（週14本、投稿は依頼者が手で行う）
+依頼者の決定：投稿済みの動画から1問ずつ選び、縦1080×1920に組み直す。見た目は試作で承認済み（上から、ラベル・見出し・本編の図解・大きな字幕）。YouTube への自動投稿はしない（Windsor の1日1本は長い動画で使うため）。
+1. 準備：`bash vv_setup.sh`、`pip install --break-system-packages resvg_py-*.whl cairocffi pillow budoux`、fonts/* を ~/.fonts へ。
+2. ネタ選び：公開済みの動画の s/v*.txt から14章。shorts/used.txt にある章は使わない。普通の雑学8本・ネタ系6本を交互に、同じ動画からは3章まで。再生数の多い動画の章と、問いだけで気になる章を優先する。
+3. shorts_YYYYMMDD.json を書く（書式は shorts.py の先頭、見本は shorts_20270102.json）。
+   - 1行目の「ひとつめは」「第1問」「最後のうわさ」など、本編の順番に触れる言い方は lines で差し替える。前後の章に触れるせりふも直す。
+   - hook は「|」で2行に分ける（1行10字ほど）。ネタ系は pal を1本ごとに変える。数字や事実は差し替えるときに検算する。
+4. `python3 shorts.py X.json 出力 --kana` で読みを点検 → voice（表記）か kana（AquesTalk風カナ）で直す。
+5. `python3 shorts.py X.json 静止画 --still` で全場面の静止画を作り、はみ出し・改行・重なりを目で確かめる。
+6. `python3 shorts.py X.json 出力`（声は作り直さない。14本で10分ほどなので裏で動かす）。長さは60秒以内が目安。
+7. 出力の「投稿用テキスト.txt」にタイトルと説明欄（クレジット入り）ができる。used.txt に「動画番号 章題」を追記し、json は weekly/日付/ にも置く。

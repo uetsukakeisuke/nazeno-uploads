@@ -95,8 +95,8 @@ computer use・VOICEVOX アプリ・許可画面は使わない。音声のた�
 - キットを直したら main の kit/ を直接更新して commit・push する（kit.zip は作らない）。
 
 ---
-# 【2027-01-02〜】縦型ショート（週14本、投稿は依頼者が手で行う）
-依頼者の決定：投稿済みの動画から1問ずつ選び、縦1080×1920に組み直す。見た目は試作で承認済み（上から、ラベル・見出し・本編の図解・大きな字幕）。YouTube への自動投稿はしない（Windsor の1日1本は長い動画で使うため）。
+# 【2027-01-02〜】縦型ショート（週14本）
+依頼者の決定：投稿済みの動画から1問ずつ選び、縦1080×1920に組み直す。見た目は試作で承認済み（上から、ラベル・見出し・本編の図解・大きな字幕）。
 1. 準備：`bash vv_setup.sh`、`pip install --break-system-packages resvg_py-*.whl cairocffi pillow budoux`、fonts/* を ~/.fonts へ。
 2. ネタ選び：公開済みの動画の s/v*.txt から14章。shorts/used.txt にある章は使わない。普通の雑学8本・ネタ系6本を交互に、同じ動画からは3章まで。再生数の多い動画の章と、問いだけで気になる章を優先する。
 3. shorts_YYYYMMDD.json を書く（書式は shorts.py の先頭、見本は shorts_20270102.json）。
@@ -106,4 +106,13 @@ computer use・VOICEVOX アプリ・許可画面は使わない。音声のた�
 5. `python3 shorts.py X.json 静止画 --still` で全場面の静止画を作り、はみ出し・改行・重なりを目で確かめる。
 6. `python3 shorts.py X.json 出力`（声は作り直さない。14本で10分ほどなので裏で動かす）。長さは60秒以内が目安。
 7. 出力の「投稿用テキスト.txt」にタイトルと説明欄（クレジット入り）ができる。used.txt に「動画番号 章題」を追記し、json は weekly/日付/ にも置く。
-8. 依頼者が YouTube に上げたあと、題名・説明・タグ・公開日時は Windsor.ai の youtube_update_video_details で入れられる（依頼があったとき）。無料プランの YouTube 書き込みは1日10回まで（17時に回復）で、毎日の予約投稿が2〜3回使うため、1日7本までに分ける。公開は1日2本、12:00 と 20:00（長い動画は18:00）。
+8. 投稿：下の「YouTube への投稿は yt.py」に従い、14本を `yt.py upload naze` で予約投稿する（題名・説明・タグは投稿用テキスト.txt と json のとおり）。
+
+---
+# 【2027-01-02 17時〜】YouTube への投稿は yt.py（Windsor・手動アップロードは使わない）
+- 道具：/mnt/project-files/youtube-uploader/（README.md と yt.py、チャンネル名 naze）。プロジェクト「YouTube 事業（増田）」のスレッドからだけ使える。auth/ の中身は表示しない。
+- 長い動画：金曜10:40の回が queue ブランチに積む → 金曜14:43の回が `kit/queue_upload.sh フォルダ` で7本まとめて予約投稿する（先に YouTube 側の題名と照合し、同じ題名は飛ばす）。
+- 投稿できた分（done.txt）は queue から外し（孤立コミットで queue だけ force-push）、main の stats/scheduled.csv に 公開日時,動画ID,ファイル,題名 を追記する。
+- 公開日の起点は、queue.json と stats/scheduled.csv のうち、いちばん遅い公開日の翌日。queue が空でも「明日から」にしない。
+- 毎日17:17の Windsor の回は予備。queue に残りがあれば1日1本投稿する。ふだんは再生データの記録だけになる。
+- 許可が切れた（no longer works）ときは、queue に残して終え、依頼者に許可の押し直しを頼む。
